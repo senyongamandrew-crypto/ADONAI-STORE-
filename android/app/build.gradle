@@ -16,26 +16,37 @@ def hasReleaseKeystore = keystoreFilePath != null && file(keystoreFilePath).exis
 // Safe installation candidate: no signing-key conflict or overwrite of an existing app.
 def previewBuild = System.getenv('ADONAI_PREVIEW_BUILD') == '1'
 // ---------------------------------------------------------------------------
-// App target: ONE native shell, TWO separately installable applications.
+// App target: ONE native shell, THREE separately installable applications.
 //   ADONAI_APP_TARGET=pos      (default) -> Adonai POS      com.adonaithrift.pos
 //   ADONAI_APP_TARGET=delivery           -> Adonai Delivery com.adonaithrift.delivery
+//   ADONAI_APP_TARGET=ai                 -> Adonai AI Team  com.adonaithrift.aiteam
 // The delivery build bundles the rider-partner web app (delivery.html) and
 // opens straight into it (see BuildConfig.DELIVERY_APP in MainActivity); it is
-// NOT the POS register with a different label. Preview builds of either app
+// NOT the POS register with a different label. The AI Team build bundles
+// the agent console (ai-team.html) and opens straight into it: brand
+// marketing, advertising, customer response, research and strategy — never
+// the register, dispatch or admin pages. Preview builds of either app
 // get a ".preview" applicationId and a "Preview" label so they install
 // alongside the real app. A POS preview must never be labelled "Adonai
 // Delivery" — that mislabelling is what sent riders the cashier app.
 // ---------------------------------------------------------------------------
 def appTarget = (System.getenv('ADONAI_APP_TARGET') ?: 'pos').toLowerCase()
 def deliveryBuild = appTarget == 'delivery'
-def targetApplicationId = deliveryBuild
+def aiTeamBuild = appTarget == 'ai'
+def targetApplicationId = aiTeamBuild
+        ? (previewBuild ? "com.adonaithrift.aiteam.preview" : "com.adonaithrift.aiteam")
+        : deliveryBuild
         ? (previewBuild ? "com.adonaithrift.delivery.preview" : "com.adonaithrift.delivery")
         : (previewBuild ? "com.adonaithrift.pos.preview" : "com.adonaithrift.pos")
-def targetAppLabel = deliveryBuild
+def targetAppLabel = aiTeamBuild
+        ? (previewBuild ? "Adonai AI Team Preview" : "Adonai AI Team")
+        : deliveryBuild
         ? (previewBuild ? "Adonai Delivery Preview" : "Adonai Delivery")
         : (previewBuild ? "Adonai POS Preview" : "@string/app_name")
-def targetAppIcon = deliveryBuild ? "@mipmap/ic_launcher_delivery" : "@mipmap/ic_launcher"
-def targetAppRoundIcon = deliveryBuild ? "@mipmap/ic_launcher_delivery_round" : "@mipmap/ic_launcher_round"
+def targetAppIcon = aiTeamBuild ? "@mipmap/ic_launcher_ai"
+        : deliveryBuild ? "@mipmap/ic_launcher_delivery" : "@mipmap/ic_launcher"
+def targetAppRoundIcon = aiTeamBuild ? "@mipmap/ic_launcher_ai_round"
+        : deliveryBuild ? "@mipmap/ic_launcher_delivery_round" : "@mipmap/ic_launcher_round"
 
 android {
     namespace "com.adonaithrift.pos"
@@ -52,7 +63,8 @@ android {
         versionCode 20500
         versionName previewBuild ? "2.5.0-preview" : "2.5.0"
         buildConfigField "boolean", "DELIVERY_APP", deliveryBuild ? "true" : "false"
-        buildConfigField "String", "APP_TARGET", "\"${deliveryBuild ? 'delivery' : 'pos'}\""
+        buildConfigField "boolean", "AI_TEAM_APP", aiTeamBuild ? "true" : "false"
+        buildConfigField "String", "APP_TARGET", "\"${aiTeamBuild ? 'ai' : deliveryBuild ? 'delivery' : 'pos'}\""
         manifestPlaceholders = [adonaiAppLabel: targetAppLabel, adonaiAppIcon: targetAppIcon, adonaiAppRoundIcon: targetAppRoundIcon]
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"

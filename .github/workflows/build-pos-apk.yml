@@ -1,4 +1,4 @@
-name: Adonai Android APK Builds (POS + Delivery) & CI Pipeline
+name: Adonai Android APK Builds (POS + Delivery + AI Team) & CI Pipeline
 
 on:
   push:
@@ -71,6 +71,8 @@ jobs:
           python -m unittest discover -s tests -p test_tag_codes.py -v
           python -m unittest discover -s tests -p test_apk_packaging.py -v
           python -m unittest discover -s tests -p test_delivery_apk_packaging.py -v
+          python -m unittest discover -s tests -p test_ai_team_api.py -v
+          python -m unittest discover -s tests -p test_ai_team_apk_packaging.py -v
           python tests/test_multi_tier_grading.py
           python tests/test_consignment.py
 
@@ -87,7 +89,7 @@ jobs:
       - run: npm test
 
   build-pos-apk:
-    name: 📱 Build & Package Android APKs (POS + Delivery)
+    name: 📱 Build & Package Android APKs (POS + Delivery + AI Team)
     runs-on: ubuntu-latest
     needs: [backend-tests, frontend-tests]
     steps:
@@ -190,11 +192,32 @@ jobs:
       - name: Compile Adonai Delivery Debug APK
         run: npm run build:apk:delivery:debug
 
+      # Adonai AI Team is a SEPARATE fourth app (own package/label/icon/
+      # bundle): the agent console. Building it last proves the target
+      # switch cannot leak register/rider assets into the agent download.
+      - name: Compile Signed Adonai AI Team Release APK
+        id: ai_team_release_build
+        run: |
+          set -o pipefail
+          npm run build:apk:ai 2>&1 | tee /tmp/ai-team-release-build.log
+
+      - name: Report AI Team Build Failure
+        if: failure()
+        run: |
+          echo "::group::AI Team build log tail"
+          tail -120 /tmp/ai-team-release-build.log || true
+          echo "::endgroup::"
+          MSG=$(grep -A 20 -m1 -E "What went wrong|error:" /tmp/ai-team-release-build.log | head -40 | tr '\n' '~' || true)
+          echo "::error title=AI Team Gradle build failed::${MSG}"
+
+      - name: Compile Adonai AI Team Debug APK
+        run: npm run build:apk:ai:debug
+
       - name: Verify APKs are installable (signature + structure)
         run: |
           set -e
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          for f in dist/adonai-pos-v2.apk dist/adonai-pos-v2-debug.apk dist/adonai-delivery.apk dist/adonai-delivery-debug.apk; do
+          for f in dist/adonai-pos-v2.apk dist/adonai-pos-v2-debug.apk dist/adonai-delivery.apk dist/adonai-delivery-debug.apk dist/adonai-ai-team.apk dist/adonai-ai-team-debug.apk; do
             echo "=== $f"
             test -s "$f"
             unzip -l "$f" | grep -q classes.dex
@@ -207,6 +230,7 @@ jobs:
         run: |
           python scripts/verify-pos-apk.py dist/adonai-pos-v2.apk
           python scripts/verify-delivery-apk.py dist/adonai-delivery.apk
+          python scripts/verify-ai-apk.py dist/adonai-ai-team.apk
 
       # Install files also go to a force-updated `apk-dist` branch so the APK is
       # reachable over plain git/source control transport (no release-CDN needed).
@@ -218,7 +242,7 @@ jobs:
           set -e
           WORK=$(mktemp -d)
           git init -q -b apk-dist "$WORK"
-          cp dist/adonai-pos-v2.apk dist/adonai-delivery.apk dist/SHA256SUMS.txt dist/BUILD-INFO.json dist/BUILD-INFO-delivery.json "$WORK/"
+          cp dist/adonai-pos-v2.apk dist/adonai-delivery.apk dist/adonai-ai-team.apk dist/SHA256SUMS.txt dist/BUILD-INFO.json dist/BUILD-INFO-delivery.json dist/BUILD-INFO-ai-team.json "$WORK/"
           if [ -f dist/adonai-pos-v2.5.0-preview.apk ]; then cp dist/adonai-pos-v2.5.0-preview.apk "$WORK/"; fi
           cd "$WORK"
           git config user.name "github-actions[bot]"
@@ -267,6 +291,25 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      - name: Upload Adonai AI Team APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: adonai-ai-team-apk
+          path: |
+            dist/adonai-ai-team.apk
+            dist/SHA256SUMS.txt
+            dist/BUILD-INFO-ai-team.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload Adonai AI Team Debug APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: adonai-ai-team-debug-apk
+          path: dist/adonai-ai-team-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Name installation release
         id: install_release
         if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && github.event.inputs.create_release == 'true') || (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/arena/'))
@@ -287,7 +330,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.install_release.outputs.tag }}
-          name: "Adonai Android ${{ steps.install_release.outputs.tag }} (POS + Delivery)"
+          name: "Adonai Android ${{ steps.install_release.outputs.tag }} (POS + Delivery + AI Team)"
           target_commitish: ${{ github.sha }}
           draft: false
           prerelease: ${{ env.ADONAI_PREVIEW_BUILD == '1' }}
@@ -295,11 +338,13 @@ jobs:
             dist/adonai-pos-v2.apk
             dist/adonai-pos-v2.5.0-preview.apk
             dist/adonai-delivery.apk
+            dist/adonai-ai-team.apk
             dist/SHA256SUMS.txt
             dist/BUILD-INFO.json
             dist/BUILD-INFO-delivery.json
+            dist/BUILD-INFO-ai-team.json
           body: |
-            ## Adonai Store — installation-ready Android builds (two separate apps)
+            ## Adonai Store — installation-ready Android builds (three separate apps)
 
             **Riders: download `adonai-delivery.apk`** — Adonai Delivery
             (`com.adonaithrift.delivery`). It opens straight into rider
@@ -309,12 +354,16 @@ jobs:
             `adonai-pos-v2.5.0-preview.apk` is the same POS build under its
             branch-preview name). If the file you downloaded opens the shop
             register, you have the POS file, not the delivery app.
+            **Managers: download `adonai-ai-team.apk`** — Adonai AI Team
+            (`com.adonaithrift.aiteam`). It opens straight into the five-agent
+            console (brand, ads, customer response, research, strategy) and
+            contains no register, dispatch or admin pages.
 
             Allow "Install unknown apps" for your browser/Files and open the APK.
             You do not need Android Studio or any build tools on your phone.
 
             Branch builds carry a **Preview** label (Adonai POS Preview /
-            Adonai Delivery Preview) with a `.preview` package and install
+            Adonai Delivery Preview / Adonai AI Team Preview) with a `.preview` package and install
             alongside your existing apps, not over them. Do not uninstall your
             existing app or clear its data. No unsynced phone data is copied.
             Use a device already assigned to you or pair an authorized rider.

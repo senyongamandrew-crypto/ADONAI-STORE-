@@ -1414,3 +1414,86 @@ class RiderAttendance(Base):
     signature_type = Column(String(20), nullable=False)
     signature = deferred(Column(LargeBinary, nullable=False))
     device_label = Column(String(100), nullable=True)
+
+
+# ============================================================================
+# Adonai AI Team — specialist agent work (fourth app: com.adonaithrift.aiteam)
+# ============================================================================
+
+class AIAgentConversation(Base):
+    """One working thread between staff and a specialist AI agent."""
+    __tablename__ = "ai_agent_conversations"
+
+    id = Column(String(50), primary_key=True)
+    agent_id = Column(String(30), nullable=False, index=True)
+    title = Column(String(200), nullable=False, default="New thread")
+    staff_name = Column(String(100), nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
+    def to_dict(self, message_count=0):
+        return {
+            "id": self.id,
+            "agent_id": self.agent_id,
+            "title": self.title,
+            "staff_name": self.staff_name or "",
+            "message_count": message_count,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+            "updated_at": self.updated_at.isoformat() if self.updated_at else None,
+        }
+
+
+class AIAgentMessage(Base):
+    """A single turn in an agent conversation (user brief or agent reply)."""
+    __tablename__ = "ai_agent_messages"
+
+    id = Column(String(50), primary_key=True)
+    conversation_id = Column(String(50), nullable=False, index=True)
+    role = Column(String(20), nullable=False)  # "user" | "assistant"
+    content = Column(Text, nullable=False)
+    mode = Column(String(20), nullable=True)   # "llm" | "rules" (assistant turns)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "conversation_id": self.conversation_id,
+            "role": self.role,
+            "content": self.content,
+            "mode": self.mode or "",
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+        }
+
+
+class AISocialPost(Base):
+    """A drafted, scheduled or published social post owned by the AI Team."""
+    __tablename__ = "ai_social_posts"
+
+    id = Column(String(50), primary_key=True)
+    platforms = Column(Text, nullable=False, default="[]")      # JSON list of platform ids
+    content = Column(Text, nullable=False)
+    status = Column(String(20), nullable=False, default="draft")  # draft | scheduled | published | needs_manual | failed
+    scheduled_at = Column(DateTime, nullable=True)
+    published_at = Column(DateTime, nullable=True)
+    result_notes = Column(Text, nullable=True)
+    created_by = Column(String(100), nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
+    def to_dict(self):
+        try:
+            platforms = json.loads(self.platforms or "[]")
+        except Exception:
+            platforms = []
+        return {
+            "id": self.id,
+            "platforms": platforms if isinstance(platforms, list) else [],
+            "content": self.content,
+            "status": self.status,
+            "scheduled_at": self.scheduled_at.isoformat() if self.scheduled_at else None,
+            "published_at": self.published_at.isoformat() if self.published_at else None,
+            "result_notes": self.result_notes or "",
+            "created_by": self.created_by or "",
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+            "updated_at": self.updated_at.isoformat() if self.updated_at else None,
+        }

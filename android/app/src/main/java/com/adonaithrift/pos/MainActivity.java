@@ -59,7 +59,10 @@ import java.util.UUID;
  * BuildConfig.DELIVERY_APP (ADONAI_APP_TARGET=delivery) makes this the
  * standalone Adonai Delivery rider app: it opens delivery.html, never the POS
  * register, and the POS-only bridge features (store alerts, exports, receipt
- * printing) stay off. The default build is the Adonai POS cashier terminal,
+ * printing) stay off.
+ * BuildConfig.AI_TEAM_APP (ADONAI_APP_TARGET=ai) makes this the standalone
+ * Adonai AI Team console: it opens ai-team.html and keeps every POS, rider
+ * and dispatch bridge off. The default build is the Adonai POS cashier terminal,
  * which also hosts the native rider GPS screen (rider.html).
  */
 public class MainActivity extends AppCompatActivity {
@@ -78,6 +81,8 @@ public class MainActivity extends AppCompatActivity {
     private static final String RIDER_URL = "https://" + APP_ASSET_HOST + "/assets/public/rider.html";
     // The Adonai Delivery rider-partner app (delivery build's home screen).
     private static final String DELIVERY_URL = "https://" + APP_ASSET_HOST + "/assets/public/delivery.html";
+    // The Adonai AI Team agent console (ai build's home screen).
+    private static final String AI_TEAM_URL = "https://" + APP_ASSET_HOST + "/assets/public/ai-team.html";
     private static final long MAX_EXPORT_BYTES = 32L * 1024 * 1024;
     private static final String XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
@@ -133,6 +138,13 @@ public class MainActivity extends AppCompatActivity {
                 .build();
 
         setupWebView();
+        if (BuildConfig.AI_TEAM_APP) {
+            // Adonai AI Team is a standalone manager console: it always opens
+            // the agent screen and has no cashier register, store-alert
+            // channel, rider GPS or admin deep links.
+            webView.loadUrl(AI_TEAM_URL);
+            return;
+        }
         if (BuildConfig.DELIVERY_APP) {
             // Adonai Delivery is a standalone rider app: it always opens the
             // rider-partner screen and has no cashier register, store-alert

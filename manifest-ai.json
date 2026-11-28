@@ -1,0 +1,57 @@
+{
+  "id": "/ai-team",
+  "name": "Adonai AI Team — Agent Console",
+  "short_name": "Adonai AI Team",
+  "description": "Five AI agents running brand marketing, advertising, customer response, research and strategy for Adonai Store — connected to the live store system and your socials.",
+  "start_url": "/ai-team#team",
+  "scope": "/ai-team",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0C0A14",
+  "theme_color": "#0C0A14",
+  "lang": "en-UG",
+  "categories": ["business", "productivity"],
+  "icons": [
+    {
+      "src": "assets/ai-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/ai-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/ai-icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Agent team",
+      "short_name": "Team",
+      "description": "Brief your five specialist agents",
+      "url": "/ai-team#team",
+      "icons": [{ "src": "assets/ai-icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Socials hub",
+      "short_name": "Socials",
+      "description": "Draft, queue and publish posts",
+      "url": "/ai-team#socials",
+      "icons": [{ "src": "assets/ai-icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Goal board",
+      "short_name": "Goal",
+      "description": "Track the targeted goal with Eli",
+      "url": "/ai-team#goal",
+      "icons": [{ "src": "assets/ai-icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

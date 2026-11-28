@@ -7,13 +7,14 @@ A production-grade unified retail and e-commerce system for **Adonai Store** (Pl
 3. 🌐 **Cross-Navigation (POS to Website Only)**: The Android POS app includes a **"🌐 Open Live Web Storefront ↗"** button that triggers an external Android intent to open the live Render site in the phone's default browser. The public website has no return mechanism to the POS app.
 4. 🔒 **Real-Time Data Sync & Endpoint Security**: Atomically decrements database stock across both channels. Checkout stays PIN-free. Admins can optionally create area passwords in Store Settings; protected workspaces use server-validated, scoped database sessions. No environment-key setup is needed.
 
-### The three applications
+### The four applications
 
 | # | Application | Entry | Used by |
 | --- | --- | --- | --- |
 | 1 | Public storefront | `/` | Shoppers |
 | 2 | POS register + Admin Suite | `/pos`, `/admin` | Cashiers & dispatchers |
 | 3 | **Adonai Delivery** | **`/delivery`** | **Rider partners** |
+| 4 | **Adonai AI Team** | **`/ai-team`** | **Managers · five AI agents** |
 
 **Adonai Delivery** is the separately installable rider app — its own manifest,
 icons, service worker and screens. A rider signs in with their phone and password,
@@ -23,6 +24,15 @@ riders accept (one tap, or decline) and deliver them from the app, recording the
 recipient's name at the door. It never loads the
 storefront or cashier scripts and only shows the customer details of jobs
 assigned to that rider. Full guide: **[DELIVERY_APP.md](DELIVERY_APP.md)**.
+
+**Adonai AI Team** is the separately installable agent console — five AI
+agents (**Aria** brand marketing, **Bruno** advertising, **Chika** customer
+response, **Dala** research, **Eli** strategy) reading the store's live
+sales, stock and spend, plus a socials hub and the targeted-goal board.
+It ships as `com.adonaithrift.aiteam` (`npm run build:apk:ai`) and lives at
+**`/ai-team`**. Works with no LLM key (data-driven rules mode); add
+OpenAI/Anthropic/Gemini for full reasoning. Full guide:
+**[AI_AGENTS_TEAM.md](AI_AGENTS_TEAM.md)**.
 
 ---
 

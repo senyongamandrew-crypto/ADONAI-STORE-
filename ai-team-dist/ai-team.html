@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en-UG">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="referrer" content="no-referrer" />
+<meta name="theme-color" content="#0C0A14" />
+<meta name="description" content="Adonai AI Team — five AI agents running brand marketing, advertising, customer response, research and strategy for Adonai Store, connected to the live store system and your socials." />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Adonai AI Team" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Adonai AI Team — Agent Console</title>
+<link rel="manifest" href="manifest-ai.json" />
+<link rel="icon" type="image/png" sizes="192x192" href="assets/ai-icon-192.png" />
+<link rel="icon" type="image/png" sizes="512x512" href="assets/ai-icon-512.png" />
+<link rel="apple-touch-icon" href="assets/ai-icon-apple-touch.png" />
+<link rel="stylesheet" href="css/ai-team.css" />
+</head>
+<body>
+<div class="ai-shell">
+
+  <!-- ================= desktop explainer (hidden on phones) ================= -->
+  <aside class="ai-desk" aria-label="About Adonai AI Team">
+    <div class="ai-desk-brand">
+      <img src="assets/ai-icon-192.png" alt="" width="46" height="46" />
+      <div><strong>ADONAI AI TEAM</strong><span>Agent console</span></div>
+    </div>
+    <p class="ai-desk-kicker">THE FOURTH APP</p>
+    <h1>Storefront. Register. Delivery. <em>Now, your team of agents.</em></h1>
+    <p class="ai-desk-lead">Five specialists — <strong>Aria</strong> on brand,
+      <strong>Bruno</strong> on ads, <strong>Chika</strong> on customer replies,
+      <strong>Dala</strong> on research, <strong>Eli</strong> on strategy — wired
+      straight into the store's live sales, stock and spend, plus your social
+      channels.</p>
+    <ol class="ai-flow">
+      <li><span>1</span><div><strong>They read the real numbers</strong><p>Revenue, margin, aging stock, repeat rate — live from the store system.</p></div></li>
+      <li><span>2</span><div><strong>You brief them</strong><p>“Plan next week's content”, “Draft this reply”, “Are we on track?”</p></div></li>
+      <li><span>3</span><div><strong>They deliver</strong><p>Calendars, ad packs, reply drafts, research briefs, weekly strategy memos.</p></div></li>
+      <li><span>4</span><div><strong>Your socials, one place</strong><p>Connect channels, draft with AI, queue and publish — honestly reported.</p></div></li>
+    </ol>
+    <div class="ai-desk-state"><span class="ai-pulse" id="deskPulse"></span><div><strong id="deskState">Connecting to the store…</strong><small id="deskStateSub">The same screen is an installable phone app.</small></div></div>
+    <div class="ai-desk-links">
+      <a href="/download/ai-apk">⬇ Android APK (adonai-ai-team.apk)</a>
+      <a href="admin.html?view=insights">Strategy &amp; insights ↗</a>
+      <a href="index.html">Storefront ↗</a>
+    </div>
+    <p class="ai-desk-foot">Agent runs are manager-level. LLM keys stay on the server; without a key every agent still works in data-driven rules mode.</p>
+  </aside>
+
+  <!-- ============================== phone app ============================== -->
+  <main class="ai-phone" id="aiApp">
+    <header class="ai-top">
+      <div class="ai-top-brand">
+        <img src="assets/ai-icon-192.png" alt="" width="30" height="30" />
+        <div><strong>AI TEAM</strong><span id="aiTopSub">Adonai Store</span></div>
+      </div>
+      <button type="button" class="ai-mode-pill" id="aiModePill" title="Agent engine status">rules</button>
+    </header>
+
+    <!-- ============ VIEW: TEAM (home) ============ -->
+    <section class="ai-view" id="view-team" data-view="team">
+      <div class="ai-scroll">
+        <div class="ai-kpis" id="teamKpis" aria-live="polite">
+          <div class="ai-kpi"><span>Revenue 30d</span><strong>—</strong></div>
+          <div class="ai-kpi"><span>Orders</span><strong>—</strong></div>
+          <div class="ai-kpi"><span>Goal pace</span><strong>—</strong></div>
+        </div>
+        <p class="ai-section-kicker">YOUR SPECIALISTS</p>
+        <h2 class="ai-section-title">Meet the team</h2>
+        <div class="ai-agents" id="agentCards"><!-- rendered --></div>
+
+        <p class="ai-section-kicker">RECENT WORK</p>
+        <h2 class="ai-section-title">Latest threads</h2>
+        <div class="ai-threads" id="recentThreads"><p class="ai-empty">No threads yet — open an agent and brief them.</p></div>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: AGENT CHAT ============ -->
+    <section class="ai-view" id="view-agent" data-view="agent" hidden>
+      <div class="ai-agent-bar">
+        <button type="button" class="ai-icon-btn" id="agentBack" aria-label="Back to team">‹</button>
+        <div class="ai-agent-who">
+          <span class="ai-agent-face" id="agentFace">🎨</span>
+          <div><strong id="agentName">Aria</strong><span id="agentRole">Brand &amp; Marketing</span></div>
+        </div>
+        <button type="button" class="ai-icon-btn" id="agentHistoryBtn" aria-label="Thread history">☰</button>
+      </div>
+      <div class="ai-thread-strip" id="threadStrip" hidden></div>
+      <div class="ai-msgs" id="agentMsgs" aria-live="polite"></div>
+      <div class="ai-suggestions" id="agentSuggestions"></div>
+      <form class="ai-composer" id="agentForm">
+        <textarea id="agentInput" rows="1" placeholder="Brief your agent…" maxlength="4000" required></textarea>
+        <button type="submit" class="ai-send" id="agentSend" aria-label="Send">➤</button>
+      </form>
+    </section>
+
+    <!-- ============ VIEW: SOCIALS ============ -->
+    <section class="ai-view" id="view-socials" data-view="socials" hidden>
+      <div class="ai-scroll">
+        <p class="ai-section-kicker">CHANNELS</p>
+        <h2 class="ai-section-title">Your socials</h2>
+        <div class="ai-channels" id="channelCards"><!-- rendered --></div>
+
+        <p class="ai-section-kicker">COMPOSER</p>
+        <h2 class="ai-section-title">Draft a post</h2>
+        <div class="ai-card">
+          <label class="ai-field"><span>What's the post about?</span>
+            <textarea id="postBrief" rows="2" maxlength="1200" placeholder="e.g. weekend flash sale on denim,20% off Saturday"></textarea>
+          </label>
+          <div class="ai-platform-picks" id="platformPicks"><!-- checkboxes --></div>
+          <div class="ai-composer-actions">
+            <button type="button" class="btn violet" id="postDraftBtn">✨ Draft with Aria</button>
+            <button type="button" class="btn lime" id="postSaveBtn">Save to queue</button>
+          </div>
+          <label class="ai-field"><span>Copy (edit freely before saving)</span>
+            <textarea id="postContent" rows="5" maxlength="5000" placeholder="Post copy appears here — or write it yourself."></textarea>
+          </label>
+          <div class="ai-schedule-row" id="scheduleRow" hidden>
+            <label class="ai-field"><span>Publish at</span>
+              <input type="datetime-local" id="postScheduleAt" />
+            </label>
+            <button type="button" class="btn ghost" id="postScheduleConfirm">Schedule</button>
+          </div>
+          <div class="ai-composer-actions">
+            <button type="button" class="btn ghost sm" id="postScheduleToggle">🗓 Schedule instead</button>
+          </div>
+        </div>
+
+        <p class="ai-section-kicker">QUEUE</p>
+        <h2 class="ai-section-title">Posts</h2>
+        <div class="ai-posts" id="postQueue"><p class="ai-empty">Nothing queued yet.</p></div>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: GOAL ============ -->
+    <section class="ai-view" id="view-goal" data-view="goal" hidden>
+      <div class="ai-scroll">
+        <p class="ai-section-kicker">TARGETED GOAL</p>
+        <h2 class="ai-section-title">Goal board</h2>
+        <div class="ai-card" id="goalCard">
+          <div class="ai-goal-progress">
+            <div class="ai-goal-head">
+              <strong id="goalLabel">Monthly sales target</strong>
+              <span id="goalPct">—</span>
+            </div>
+            <div class="ai-bar"><i id="goalBar" style="width:0%"></i></div>
+            <div class="ai-goal-nums"><span id="goalMtd">UGX 0</span> of <span id="goalTarget">UGX 0</span> <em id="goalDeadline"></em></div>
+          </div>
+          <form id="goalForm" class="ai-grid2">
+            <label class="ai-field"><span>Goal name</span>
+              <input type="text" id="goalLabelInput" maxlength="120" placeholder="Monthly sales target" />
+            </label>
+            <label class="ai-field"><span>Target (UGX)</span>
+              <input type="number" id="goalTargetInput" min="0" step="1000" placeholder="5000000" />
+            </label>
+            <label class="ai-field"><span>Deadline</span>
+              <input type="month" id="goalDeadlineInput" />
+            </label>
+            <label class="ai-field"><span>Notes</span>
+              <input type="text" id="goalNotesInput" maxlength="1000" placeholder="What does winning look like?" />
+            </label>
+            <button type="submit" class="btn lime wide">Save goal</button>
+          </form>
+        </div>
+
+        <p class="ai-section-kicker">PERFORMANCE</p>
+        <h2 class="ai-section-title">Right now</h2>
+        <div class="ai-kpis tall" id="goalKpis"></div>
+
+        <div class="ai-card ai-memo">
+          <div class="ai-memo-head">
+            <span class="ai-agent-face">🎯</span>
+            <div><strong>Eli's strategy memo</strong><span>Verdict + top 3 moves from live numbers</span></div>
+          </div>
+          <button type="button" class="btn violet wide" id="memoBtn">Generate this week's memo</button>
+          <div class="ai-msgs compact" id="memoOut" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: SETTINGS ============ -->
+    <section class="ai-view" id="view-settings" data-view="settings" hidden>
+      <div class="ai-scroll">
+        <p class="ai-section-kicker">CONNECTION</p>
+        <h2 class="ai-section-title">Store server</h2>
+        <div class="ai-card">
+          <label class="ai-field"><span>API base URL</span>
+            <input type="url" id="setServer" placeholder="https://www.adonaithrift-store.online" />
+          </label>
+          <p class="ai-hint">Inside the Android app this defaults to the live store. Leave blank to use this page's origin.</p>
+        </div>
+
+        <p class="ai-section-kicker">AGENT ENGINE</p>
+        <h2 class="ai-section-title">LLM provider</h2>
+        <div class="ai-card">
+          <label class="ai-field"><span>Provider</span>
+            <select id="setProvider">
+              <option value="">None — rules mode (works offline)</option>
+              <option value="openai">OpenAI (GPT)</option>
+              <option value="anthropic">Anthropic (Claude)</option>
+              <option value="gemini">Google Gemini</option>
+            </select>
+          </label>
+          <label class="ai-field"><span>Model</span>
+            <input type="text" id="setModel" placeholder="gpt-4o-mini · claude-sonnet-4 · gemini-2.0-flash" />
+          </label>
+          <label class="ai-field"><span>API key <em id="setKeyState">not set</em></span>
+            <input type="password" id="setKey" placeholder="sk-…  (stored server-side, never in the app)" autocomplete="off" />
+          </label>
+          <div class="ai-composer-actions">
+            <button type="button" class="btn violet" id="setSave">Save engine settings</button>
+            <button type="button" class="btn ghost" id="setTest">Test connection</button>
+          </div>
+          <p class="ai-hint" id="setMsg"></p>
+        </div>
+
+        <p class="ai-section-kicker">ABOUT</p>
+        <div class="ai-card ai-about">
+          <p><strong>Adonai AI Team</strong> — the fourth app. Five agents over the
+            live store system: brand marketing, advertising, customer response,
+            research and strategy.</p>
+          <a class="btn lime wide" href="/download/ai-apk">⬇ Download this app (APK)</a>
+          <a class="btn ghost wide" href="admin.html?view=insights">Open Strategy &amp; insights ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== tabs ============================== -->
+    <nav class="ai-tabs" aria-label="Primary">
+      <button type="button" class="ai-tab active" data-tab="team"><span>🤖</span>Team</button>
+      <button type="button" class="ai-tab" data-tab="socials"><span>📱</span>Socials</button>
+      <button type="button" class="ai-tab" data-tab="goal"><span>🎯</span>Goal</button>
+      <button type="button" class="ai-tab" data-tab="settings"><span>⚙️</span>Settings</button>
+    </nav>
+
+    <div class="ai-toast" id="aiToast" role="status" aria-live="polite" hidden></div>
+  </main>
+</div>
+<script src="js/ai-team.js"></script>
+</body>
+</html>
