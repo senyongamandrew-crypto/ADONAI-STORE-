@@ -42,7 +42,8 @@ ROUTES = {
     # Local review sessions may opt into a POS-first or rider-first root without
     # changing the production storefront route on Render.
     "/": (
-        "delivery.html" if os.environ.get("ADONAI_PREVIEW_DELIVERY_ROOT") == "1"
+        "ai-team.html" if os.environ.get("ADONAI_PREVIEW_AI_ROOT") == "1"
+        else "delivery.html" if os.environ.get("ADONAI_PREVIEW_DELIVERY_ROOT") == "1"
         else "ui-states-preview.html" if os.environ.get("ADONAI_PREVIEW_STATES_ROOT") == "1"
         else "pos.html" if os.environ.get("ADONAI_PREVIEW_POS_ROOT") == "1"
         else "rider-demo.html" if os.environ.get("ADONAI_PREVIEW_RIDER_ROOT") == "1"
