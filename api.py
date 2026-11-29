@@ -27,6 +27,7 @@ import media
 import exports
 import dispatch
 import rider_accounts
+import ai_team
 from notifications import (
     DELETE_BATCH_LIMIT,
     LOW_STOCK_THRESHOLD,
@@ -1966,6 +1967,13 @@ def handle_api_request(method: str, path: str, query_params: dict, body_bytes: b
             if clean_path in AUTH_FAILURE_PATHS and method == "POST" and result[0] in {400,403}:
                 _rate_limiter.check("auth", client_ip, AUTH_RATE_LIMIT, AUTH_RATE_WINDOW)
             return result
+
+        # Adonai AI Team — the five specialist agents (brand marketing,
+        # advertising, customer response, research, strategy) and their social
+        # hub. Gated by the same manager-level staff auth as Strategy insights.
+        if clean_path.startswith("/api/ai/"):
+            status, result = ai_team.route_request(method, clean_path, body, headers, query_params)
+            return json_response(result, status=status)
 
         if clean_path == "/api/exports/prepare" and method == "POST":
             authenticated, staff_info = is_authenticated_staff(headers, body, {})

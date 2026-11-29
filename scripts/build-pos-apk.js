@@ -7,9 +7,10 @@
  * Android can never install (no classes.dex, no compiled resources.arsc, no
  * signature). The output of this script is a compiled, signed, installable APK.
  *
- * Two separately installable apps share one native shell:
+ * Three separately installable apps share one native shell:
  *   --app=pos      (default) Adonai POS       com.adonaithrift.pos      dist/adonai-pos-v2.apk
  *   --app=delivery           Adonai Delivery  com.adonaithrift.delivery dist/adonai-delivery.apk
+ *   --app=ai                 Adonai AI Team   com.adonaithrift.aiteam   dist/adonai-ai-team.apk
  * The target travels to Gradle as ADONAI_APP_TARGET and selects the
  * applicationId, launcher label/icon, bundled web app and start page. The
  * delivery APK contains the rider-partner app only — never the POS register.
@@ -24,12 +25,15 @@
  *   node scripts/build-pos-apk.js --debug             # POS debug (debug-signed)
  *   node scripts/build-delivery-apk.js                # Delivery release (signed)
  *   node scripts/build-delivery-apk.js --debug        # Delivery debug
+ *   node scripts/build-ai-apk.js                     # AI Team release (signed)
+ *   node scripts/build-ai-apk.js --debug             # AI Team debug
  */
 const fs = require('fs');
 const path = require('path');
 const { execFileSync, execSync } = require('child_process');
 const { bundle } = require('./bundle-pos');
 const { bundleDelivery } = require('./bundle-delivery');
+const { bundleAiTeam } = require('./bundle-ai');
 
 const ROOT = path.resolve(__dirname, '..');
 const ANDROID_DIR = path.join(ROOT, 'android');
@@ -47,6 +51,12 @@ const APPS = {
     packageId: 'com.adonaithrift.delivery',
     outputBase: 'adonai-delivery',
     bundleAssets: bundleDelivery
+  },
+  ai: {
+    label: 'Adonai AI Team',
+    packageId: 'com.adonaithrift.aiteam',
+    outputBase: 'adonai-ai-team',
+    bundleAssets: bundleAiTeam
   }
 };
 
@@ -165,7 +175,7 @@ function verifyApk(apkPath) {
 function buildApk(options = {}) {
   const target = (options.target || parseTarget(process.argv)).toLowerCase();
   const app = APPS[target];
-  if (!app) fail(`Unknown app target "${target}". Use --app=pos or --app=delivery.`);
+  if (!app) fail(`Unknown app target "${target}". Use --app=pos, --app=delivery or --app=ai.`);
   const isDebug = options.debug !== undefined ? options.debug : process.argv.includes('--debug');
   const variant = isDebug ? 'debug' : 'release';
   const preview = process.env.ADONAI_PREVIEW_BUILD === '1';

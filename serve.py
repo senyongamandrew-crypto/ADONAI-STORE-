@@ -42,7 +42,8 @@ ROUTES = {
     # Local review sessions may opt into a POS-first or rider-first root without
     # changing the production storefront route on Render.
     "/": (
-        "delivery.html" if os.environ.get("ADONAI_PREVIEW_DELIVERY_ROOT") == "1"
+        "ai-team.html" if os.environ.get("ADONAI_PREVIEW_AI_ROOT") == "1"
+        else "delivery.html" if os.environ.get("ADONAI_PREVIEW_DELIVERY_ROOT") == "1"
         else "ui-states-preview.html" if os.environ.get("ADONAI_PREVIEW_STATES_ROOT") == "1"
         else "pos.html" if os.environ.get("ADONAI_PREVIEW_POS_ROOT") == "1"
         else "rider-demo.html" if os.environ.get("ADONAI_PREVIEW_RIDER_ROOT") == "1"
@@ -60,6 +61,11 @@ ROUTES = {
     "/store": "index.html",
     "/product": "product.html",
     "/pos": "pos.html",
+    # Adonai AI Team — the fourth, separately installable application: the
+    # brand marketing / advertising / customer response / research / strategy
+    # agent console (com.adonaithrift.aiteam).
+    "/ai-team": "ai-team.html",
+    "/manifest-ai.json": "manifest-ai.json",
     "/admin": "admin.html",
     "/login": "login.html",
     "/privacy-policy": "privacy-policy.html",
@@ -77,6 +83,11 @@ ROUTES = {
     "/download/delivery-apk": "dist/adonai-delivery.apk",
     "/dist/adonai-delivery.apk": "dist/adonai-delivery.apk",
     "/adonai-delivery.apk": "dist/adonai-delivery.apk",
+    # Adonai AI Team is a SEPARATE app (com.adonaithrift.aiteam). Its download
+    # must never resolve to the POS or delivery files above.
+    "/download/ai-apk": "dist/adonai-ai-team.apk",
+    "/dist/adonai-ai-team.apk": "dist/adonai-ai-team.apk",
+    "/adonai-ai-team.apk": "dist/adonai-ai-team.apk",
 }
 
 COMPRESSIBLE_TYPES = {
@@ -1077,6 +1088,7 @@ def run_standalone_server():
         print(f"  API Health Check  : http://0.0.0.0:{port}/api/health")
         print(f"  POS Terminal      : http://0.0.0.0:{port}/pos")
         print(f"  Admin Console     : http://0.0.0.0:{port}/admin")
+        print(f"  AI Team Console   : http://0.0.0.0:{port}/ai-team")
         print(f"  Database Mode     : {'Render PostgreSQL' if IS_POSTGRES else 'SQLite Fallback'}")
         srv.serve_forever()
 
