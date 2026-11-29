@@ -1,0 +1,21 @@
+{
+  "app_name": "Adonai AI Team Preview",
+  "package": "com.adonaithrift.aiteam.preview",
+  "version": "2.5.0-preview",
+  "version_code": 20500,
+  "preview_installs_alongside_existing_app": true,
+  "source_commit": "d5a7a5a29d1574d7af7f2b61405c510d16600528",
+  "repository": "senyongamandrew-crypto/ADONAI-STORE-",
+  "workflow_run": "46230590118",
+  "apk_sha256": "379cdf9cdb766a4b40e3b2202247549771142f3c5e452a609f8cde2dd6d57bdb",
+  "signing_certificate_sha256": "caa5c07fbd3a817388edbef01730f0b0ae11f0ebf86a4d7110fb8c76dfec82c8",
+  "verified": [
+    "Gradle compiled Android bytecode/resources",
+    "APK signature",
+    "7 source-identical packaged agent-console assets",
+    "no POS register, Admin Suite or delivery assets in the AI Team bundle",
+    "entry page opens ai-team.html (agent console), not pos/delivery"
+  ],
+  "backend_deployed_by_this_build": false,
+  "real_phone_console_run_verified": false
+}

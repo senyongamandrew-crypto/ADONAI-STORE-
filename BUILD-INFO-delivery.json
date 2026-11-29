@@ -1,0 +1,21 @@
+{
+  "app_name": "Adonai Delivery Preview",
+  "package": "com.adonaithrift.delivery.preview",
+  "version": "2.5.0-preview",
+  "version_code": 20500,
+  "preview_installs_alongside_existing_app": true,
+  "source_commit": "d5a7a5a29d1574d7af7f2b61405c510d16600528",
+  "repository": "senyongamandrew-crypto/ADONAI-STORE-",
+  "workflow_run": "46230590118",
+  "apk_sha256": "862eb25de4518bda848df8d93a8516bcaaba6cb9448056234866f08a264cbe31",
+  "signing_certificate_sha256": "caa5c07fbd3a817388edbef01730f0b0ae11f0ebf86a4d7110fb8c76dfec82c8",
+  "verified": [
+    "Gradle compiled Android bytecode/resources",
+    "APK signature",
+    "8 source-identical packaged rider screens/scripts/styles",
+    "no POS register or Admin Suite assets in the delivery bundle",
+    "entry page opens delivery.html (rider sign-in), not pos.html"
+  ],
+  "backend_deployed_by_this_build": false,
+  "real_phone_screen_lock_gps_verified": false
+}
